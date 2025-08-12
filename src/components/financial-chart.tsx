@@ -1,7 +1,8 @@
+
 'use client';
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
-import { ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip as RechartsTooltip } from 'recharts';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 
 type ChartDataItem = {
   name: string;
@@ -24,24 +25,28 @@ interface FinancialChartProps {
 
 export function FinancialChart({ chartData, chartConfig }: FinancialChartProps) {
     return (
-        <ResponsiveContainer>
-            <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+      <ChartContainer config={chartConfig} className="h-full w-full">
+            <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }} accessibilityLayer>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
                 <YAxis tickFormatter={(value) => formatCurrency(value as number)} />
                 <RechartsTooltip
                     cursor={{ fill: 'hsl(var(--muted))' }}
                     content={<ChartTooltipContent indicator="dot" formatter={(value, name, props) => {
+                        const itemPayload = props.payload as any;
+                        if (!itemPayload) return null;
+
+                        const chartLabel = (chartConfig as any)[name as string]?.label || name;
                         return (
                             <div className="flex flex-col">
-                                <span className="font-semibold">{props.payload.name}</span>
-                                <span>{`${chartConfig[name as string]?.label || name}: ${formatCurrency(value as number)}`}</span>
+                                <span className="font-semibold">{itemPayload.name}</span>
+                                <span>{`${chartLabel}: ${formatCurrency(value as number)}`}</span>
                             </div>
                         );
                     }} />}
                 />
                 <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
             </BarChart>
-        </ResponsiveContainer>
+        </ChartContainer>
     )
 }

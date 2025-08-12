@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
@@ -7,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { BarChart, Search, Settings2, TrendingUp, TrendingDown, DollarSign, type LucideIcon, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
+import { BarChart, Search, Settings2, DollarSign, type LucideIcon, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -79,8 +80,14 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
     setIsClient(true);
   }, []);
 
-
   const data = useMemo(() => {
+    return {
+        ...rawData,
+        metrics: rawData.metrics.map(m => ({...m, icon: iconMap[m.icon]})),
+    }
+  }, [rawData]);
+
+  const tableColumns = useMemo(() => {
     const renderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
         issuers: {
             amount: (item: any) => formatCurrency(item.amount),
@@ -100,13 +107,9 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
             risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
         }
     };
+    return rawData.tableColumns.map(c => ({...c, render: renderFunctions[dataType][c.accessor]}))
+  }, [rawData.tableColumns, dataType]);
 
-    return {
-        ...rawData,
-        metrics: rawData.metrics.map(m => ({...m, icon: iconMap[m.icon]})),
-        tableColumns: rawData.tableColumns.map(c => ({...c, render: renderFunctions[dataType][c.accessor]}))
-    }
-  }, [rawData, dataType]);
   
   const initialVisibleMetrics = data.metrics.reduce((acc, metric) => {
     acc[metric.id] = true;
@@ -126,38 +129,6 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
     );
   }, [data.tableData, searchTerm, searchable]);
   
-  const formatCurrencyClient = (value: number) => {
-    if (!isClient) {
-        return '';
-    }
-    return formatCurrency(value);
-  }
-
-  const clientRenderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
-    issuers: {
-        amount: (item: any) => formatCurrencyClient(item.amount),
-        tds: (item: any) => formatCurrencyClient(item.tds),
-        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
-    },
-    investors: {
-        amount: (item: any) => formatCurrencyClient(item.amount),
-        tds: (item: any) => formatCurrencyClient(item.tds),
-        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
-    },
-    regulators: {
-        status: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>,
-    },
-    cmsf: {
-        amount: (item: any) => formatCurrencyClient(item.amount),
-        risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
-    }
-  };
-
-  const clientTableColumns = useMemo(() => {
-    return rawData.tableColumns.map(c => ({...c, render: clientRenderFunctions[dataType][c.accessor]}))
-  }, [rawData.tableColumns, dataType, isClient]);
-
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -231,7 +202,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
             <CardDescription>A summary of recent financial activity.</CardDescription>
           </CardHeader>
           <CardContent>
-             <ChartContainer config={data.chartConfig} className="h-[300px] w-full">
+             <div className="h-[300px] w-full">
                 {isClient ? (
                   <ResponsiveContainer>
                     <BarChart data={data.chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
@@ -244,7 +215,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                             return (
                               <div className="flex flex-col">
                                 <span className="font-semibold">{props.payload.name}</span>
-                                <span>{`${name}: ${formatCurrencyClient(value as number)}`}</span>
+                                <span>{`${data.chartConfig[name as string]?.label || name}: ${formatCurrency(value as number)}`}</span>
                               </div>
                             );
                           }} />} 
@@ -257,7 +228,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                     <p>Loading chart...</p>
                   </div>
                 )}
-            </ChartContainer>
+            </div>
           </CardContent>
         </Card>
         <Card className="md:col-span-2">
@@ -270,7 +241,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                     <Table>
                         <TableHeader className="sticky top-0 bg-card">
                             <TableRow>
-                                {clientTableColumns.map((col) => (
+                                {tableColumns.map((col) => (
                                     <TableHead key={col.accessor}>{col.header}</TableHead>
                                 ))}
                             </TableRow>
@@ -279,16 +250,16 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                             {filteredTableData.length > 0 ? (
                                 filteredTableData.map((row, index) => (
                                     <TableRow key={index}>
-                                        {clientTableColumns.map((col) => (
+                                        {tableColumns.map((col) => (
                                             <TableCell key={col.accessor}>
-                                                {col.render ? col.render(row) : row[col.accessor]}
+                                                {isClient && col.render ? col.render(row) : row[col.accessor]}
                                             </TableCell>
                                         ))}
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={clientTableColumns.length} className="h-24 text-center">
+                                    <TableCell colSpan={tableColumns.length} className="h-24 text-center">
                                         No results found.
                                     </TableCell>
                                 </TableRow>

@@ -2,16 +2,22 @@
 'use client';
 
 import { useState, useMemo, type ReactNode, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { BarChart, Search, Settings2, DollarSign, type LucideIcon, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
-import { Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
+import { Search, Settings2, DollarSign, type LucideIcon, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
+import { ChartConfig } from '@/components/ui/chart';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+const FinancialChart = dynamic(() => import('@/components/financial-chart').then(mod => mod.FinancialChart), {
+  ssr: false,
+  loading: () => <div className="h-full w-full flex items-center justify-center"><p>Loading chart...</p></div>
+});
+
 
 type Metric = {
   id: string;
@@ -203,31 +209,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
           </CardHeader>
           <CardContent>
              <div className="h-[300px] w-full">
-                {isClient ? (
-                  <ResponsiveContainer>
-                    <BarChart data={data.chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                      <CartesianGrid vertical={false} />
-                      <XAxis dataKey="name" tickLine={false} tickMargin={10} axisLine={false} />
-                      <YAxis tickFormatter={(value) => formatCurrency(value as number)} />
-                      <RechartsTooltip 
-                        cursor={{fill: 'hsl(var(--muted))'}}
-                        content={<ChartTooltipContent indicator="dot" formatter={(value, name, props) => {
-                            return (
-                              <div className="flex flex-col">
-                                <span className="font-semibold">{props.payload.name}</span>
-                                <span>{`${data.chartConfig[name as string]?.label || name}: ${formatCurrency(value as number)}`}</span>
-                              </div>
-                            );
-                          }} />} 
-                      />
-                      <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center">
-                    <p>Loading chart...</p>
-                  </div>
-                )}
+                <FinancialChart chartData={data.chartData} chartConfig={data.chartConfig} />
             </div>
           </CardContent>
         </Card>

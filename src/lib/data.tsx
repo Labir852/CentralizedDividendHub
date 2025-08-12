@@ -1,8 +1,18 @@
 import { ChartConfig } from '@/components/ui/chart';
 import React from 'react';
 
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+const formatCurrency = (value: number) => {
+    if (value >= 1e9) {
+        return `$${(value / 1e9).toFixed(1)}B`;
+    }
+    if (value >= 1e6) {
+        return `$${(value / 1e6).toFixed(1)}M`;
+    }
+    if (value >= 1e3) {
+        return `$${(value / 1e3).toFixed(1)}K`;
+    }
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
+}
 
 const chartConfigBase = {
   amount: {
@@ -57,7 +67,7 @@ export const getInvestorsData = () => ({
   metrics: baseMetrics(89750000, 5820),
   chartData: [...baseChartData].reverse().map(d => ({ ...d, amount: d.amount * 0.8 })),
   chartConfig: chartConfigBase,
-  tableData: [...investorsTableData].map(d => ({ ...d, amount: d.amount * 0.75, tds: d.amount * 0.75 * 0.1})).sort((a,b) => a.id > b.id ? 1 : -1),
+  tableData: [...investorsTableData].map(d => ({ ...d, id: d.id.replace('INV', 'INVR'), amount: d.amount * 0.75, tds: d.amount * 0.75 * 0.1})).sort((a,b) => a.id > b.id ? 1 : -1),
   tableColumns: baseTableColumns,
 });
 

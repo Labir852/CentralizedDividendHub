@@ -71,26 +71,6 @@ const formatCurrency = (value: number) => {
   }).format(value);
 };
 
-const renderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
-    issuers: {
-        amount: (item: any) => formatCurrency(item.amount),
-        tds: (item: any) => formatCurrency(item.tds),
-        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
-    },
-    investors: {
-        amount: (item: any) => formatCurrency(item.amount),
-        tds: (item: any) => formatCurrency(item.tds),
-        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
-    },
-    regulators: {
-        status: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>,
-    },
-    cmsf: {
-        amount: (item: any) => formatCurrency(item.amount),
-        risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
-    }
-};
-
 export function DashboardClientPage({ title, description, data: rawData, searchable = false, dataType }: DashboardClientPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isClient, setIsClient] = useState(false);
@@ -101,6 +81,26 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
 
 
   const data = useMemo(() => {
+    const renderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
+        issuers: {
+            amount: (item: any) => formatCurrency(item.amount),
+            tds: (item: any) => formatCurrency(item.tds),
+            status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+        },
+        investors: {
+            amount: (item: any) => formatCurrency(item.amount),
+            tds: (item: any) => formatCurrency(item.tds),
+            status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+        },
+        regulators: {
+            status: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>,
+        },
+        cmsf: {
+            amount: (item: any) => formatCurrency(item.amount),
+            risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
+        }
+    };
+
     return {
         ...rawData,
         metrics: rawData.metrics.map(m => ({...m, icon: iconMap[m.icon]})),
@@ -210,7 +210,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
             <Card key={metric.id} className="transition-transform-shadow duration-300 hover:shadow-lg hover:-translate-y-1">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">{metric.title}</CardTitle>
-                <metric.icon className="h-4 w-4 text-muted-foreground" />
+                {metric.icon && <metric.icon className="h-4 w-4 text-muted-foreground" />}
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{metric.value}</div>
@@ -240,6 +240,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                   <RechartsTooltip 
                     cursor={{fill: 'hsl(var(--muted))'}}
                     content={<ChartTooltipContent indicator="dot" formatter={(value, name, props) => {
+                        if (!isClient) return null;
                         return (
                           <div className="flex flex-col">
                             <span className="font-semibold">{props.payload.name}</span>

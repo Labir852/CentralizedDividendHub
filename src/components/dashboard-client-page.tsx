@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, type ReactNode } from 'react';
+import { useState, useMemo, type ReactNode, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -93,6 +93,12 @@ const renderFunctions: { [key in DataType]: { [accessor: string]: (item: any) =>
 
 export function DashboardClientPage({ title, description, data: rawData, searchable = false, dataType }: DashboardClientPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const data = useMemo(() => {
     return {
@@ -119,6 +125,38 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
       )
     );
   }, [data.tableData, searchTerm, searchable]);
+  
+  const formatCurrencyClient = (value: number) => {
+    if (!isClient) {
+        return '';
+    }
+    return formatCurrency(value);
+  }
+
+  const clientRenderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
+    issuers: {
+        amount: (item: any) => formatCurrencyClient(item.amount),
+        tds: (item: any) => formatCurrencyClient(item.tds),
+        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+    },
+    investors: {
+        amount: (item: any) => formatCurrencyClient(item.amount),
+        tds: (item: any) => formatCurrencyClient(item.tds),
+        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+    },
+    regulators: {
+        status: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>,
+    },
+    cmsf: {
+        amount: (item: any) => formatCurrencyClient(item.amount),
+        risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
+    }
+  };
+
+  const clientTableColumns = useMemo(() => {
+    return rawData.tableColumns.map(c => ({...c, render: clientRenderFunctions[dataType][c.accessor]}))
+  }, [rawData.tableColumns, dataType, isClient]);
+
 
   return (
     <div className="space-y-6">
@@ -201,7 +239,14 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                   <YAxis tickFormatter={(value) => formatCurrency(value as number)} />
                   <RechartsTooltip 
                     cursor={{fill: 'hsl(var(--muted))'}}
-                    content={<ChartTooltipContent indicator="dot" />} 
+                    content={<ChartTooltipContent indicator="dot" formatter={(value, name, props) => {
+                        return (
+                          <div className="flex flex-col">
+                            <span className="font-semibold">{props.payload.name}</span>
+                            <span>{`${name}: ${formatCurrencyClient(value as number)}`}</span>
+                          </div>
+                        );
+                      }} />} 
                   />
                   <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -219,7 +264,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                     <Table>
                         <TableHeader className="sticky top-0 bg-card">
                             <TableRow>
-                                {data.tableColumns.map((col) => (
+                                {clientTableColumns.map((col) => (
                                     <TableHead key={col.accessor}>{col.header}</TableHead>
                                 ))}
                             </TableRow>
@@ -228,7 +273,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                             {filteredTableData.length > 0 ? (
                                 filteredTableData.map((row, index) => (
                                     <TableRow key={index}>
-                                        {data.tableColumns.map((col) => (
+                                        {clientTableColumns.map((col) => (
                                             <TableCell key={col.accessor}>
                                                 {col.render ? col.render(row) : row[col.accessor]}
                                             </TableCell>
@@ -237,7 +282,7 @@ export function DashboardClientPage({ title, description, data: rawData, searcha
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={data.tableColumns.length} className="h-24 text-center">
+                                    <TableCell colSpan={clientTableColumns.length} className="h-24 text-center">
                                         No results found.
                                     </TableCell>
                                 </TableRow>

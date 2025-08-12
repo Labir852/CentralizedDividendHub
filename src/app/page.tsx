@@ -21,7 +21,7 @@ export default function WelcomePage() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="font-headline bg-card/80 backdrop-blur-sm">
-            <Link href="#">Learn More</Link>
+            <Link href="/issuers">Learn More</Link>
           </Button>
         </div>
 

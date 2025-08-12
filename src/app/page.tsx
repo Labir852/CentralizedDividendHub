@@ -9,11 +9,14 @@ export default function WelcomePage() {
        <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
       <main className="container mx-auto px-4 py-16 animate-fade-in-up">
         <h1 className="font-headline text-5xl md:text-7xl font-bold tracking-tighter mb-4 text-primary animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-          Centralized Dividend Hub
+          Centralized Dividend Distribution Hub
         </h1>
         <p className="max-w-3xl mx-auto text-lg md:text-xl text-muted-foreground mb-8 animate-fade-in-up" style={{animationDelay: '0.4s'}}>
           Your comprehensive platform for tracking, monitoring, and managing capital market funds with efficiency and transparency.
         </p>
+        <h1 className="font-headline font-bold tracking-tighter mb-4 text-green-600 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
+         Powered By Capital Market Stabilization Fund 
+        </h1>
         <div className="flex justify-center gap-4 animate-fade-in-up" style={{animationDelay: '0.6s'}}>
           <Button asChild size="lg" className="font-headline shadow-lg hover:shadow-xl transition-shadow">
             <Link href="/issuers">

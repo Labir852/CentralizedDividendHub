@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { ChartConfig } from '@/components/ui/chart';
 import { DollarSign, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
+import React from 'react';
 
 const formatCurrency = (value: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);

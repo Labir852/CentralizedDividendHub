@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { BarChart, Search, Settings2, TrendingUp, TrendingDown, DollarSign, type LucideIcon } from 'lucide-react';
+import { BarChart, Search, Settings2, TrendingUp, TrendingDown, DollarSign, type LucideIcon, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartConfig } from '@/components/ui/chart';
 import { Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -36,19 +36,31 @@ type TableColumn = {
 };
 
 type DashboardData = {
-  metrics: Metric[];
+  metrics: Omit<Metric, 'icon'> & { icon: string };
   chartData: ChartDataItem[];
   chartConfig: ChartConfig;
   tableData: TableDataItem[];
-  tableColumns: TableColumn[];
+  tableColumns: Omit<TableColumn, 'render'>[];
 };
+
+type DataType = 'issuers' | 'investors' | 'regulators' | 'cmsf';
 
 interface DashboardClientPageProps {
   title: string;
   description: string;
   data: DashboardData;
   searchable?: boolean;
+  dataType: DataType;
 }
+
+const iconMap: { [key: string]: LucideIcon } = {
+  DollarSign,
+  Users,
+  Landmark,
+  FileText,
+  ArrowUp,
+  ArrowDown,
+};
 
 const formatCurrency = (value: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -59,8 +71,36 @@ const formatCurrency = (value: number) => {
   }).format(value);
 };
 
-export function DashboardClientPage({ title, description, data, searchable = false }: DashboardClientPageProps) {
+const renderFunctions: { [key in DataType]: { [accessor: string]: (item: any) => ReactNode } } = {
+    issuers: {
+        amount: (item: any) => formatCurrency(item.amount),
+        tds: (item: any) => formatCurrency(item.tds),
+        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+    },
+    investors: {
+        amount: (item: any) => formatCurrency(item.amount),
+        tds: (item: any) => formatCurrency(item.tds),
+        status: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
+    },
+    regulators: {
+        status: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>,
+    },
+    cmsf: {
+        amount: (item: any) => formatCurrency(item.amount),
+        risk: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>,
+    }
+};
+
+export function DashboardClientPage({ title, description, data: rawData, searchable = false, dataType }: DashboardClientPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
+
+  const data = useMemo(() => {
+    return {
+        ...rawData,
+        metrics: rawData.metrics.map(m => ({...m, icon: iconMap[m.icon]})),
+        tableColumns: rawData.tableColumns.map(c => ({...c, render: renderFunctions[dataType][c.accessor]}))
+    }
+  }, [rawData, dataType]);
   
   const initialVisibleMetrics = data.metrics.reduce((acc, metric) => {
     acc[metric.id] = true;

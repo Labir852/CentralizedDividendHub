@@ -1,6 +1,4 @@
-import { Badge } from '@/components/ui/badge';
 import { ChartConfig } from '@/components/ui/chart';
-import { DollarSign, Users, Landmark, FileText, ArrowUp, ArrowDown } from 'lucide-react';
 import React from 'react';
 
 const formatCurrency = (value: number) =>
@@ -9,15 +7,14 @@ const formatCurrency = (value: number) =>
 const chartConfigBase = {
   amount: {
     label: 'Amount',
-    icon: DollarSign,
   },
 } satisfies ChartConfig;
 
 const baseMetrics = (total: number, investors: number) => [
-  { id: 'totalAmount', title: 'Total Amount Held', value: formatCurrency(total), change: '+2.1%', icon: DollarSign },
-  { id: 'totalInvestors', title: 'Total Investors', value: investors.toLocaleString(), change: '+10', icon: Users },
-  { id: 'taxAmount', title: 'Total Tax (TDS)', value: formatCurrency(total * 0.1), change: '+1.5%', icon: FileText },
-  { id: 'avgHolding', title: 'Average Holding', value: formatCurrency(total / investors), change: '-0.5%', icon: Landmark },
+  { id: 'totalAmount', title: 'Total Amount Held', value: formatCurrency(total), change: '+2.1%', icon: 'DollarSign' },
+  { id: 'totalInvestors', title: 'Total Investors', value: investors.toLocaleString(), change: '+10', icon: 'Users' },
+  { id: 'taxAmount', title: 'Total Tax (TDS)', value: formatCurrency(total * 0.1), change: '+1.5%', icon: 'FileText' },
+  { id: 'avgHolding', title: 'Average Holding', value: formatCurrency(total / investors), change: '-0.5%', icon: 'Landmark' },
 ];
 
 const baseChartData = [
@@ -32,21 +29,9 @@ const baseChartData = [
 const baseTableColumns = [
     { header: 'Investor ID', accessor: 'id' },
     { header: 'Name', accessor: 'name' },
-    {
-      header: 'Amount',
-      accessor: 'amount',
-      render: (item: any) => formatCurrency(item.amount),
-    },
-    {
-      header: 'TDS',
-      accessor: 'tds',
-      render: (item: any) => formatCurrency(item.tds),
-    },
-    {
-      header: 'Status',
-      accessor: 'status',
-      render: (item: any) => <Badge variant={item.status === 'Paid' ? 'default' : 'secondary'}>{item.status}</Badge>,
-    },
+    { header: 'Amount', accessor: 'amount' },
+    { header: 'TDS', accessor: 'tds' },
+    { header: 'Status', accessor: 'status' },
 ];
 
 const investorsTableData = [
@@ -60,28 +45,28 @@ const investorsTableData = [
   { id: 'INV-008', name: 'Charlotte Davis', amount: 940000, tds: 94000, status: 'Pending' },
 ];
 
-export const issuersData = {
+export const getIssuersData = () => ({
   metrics: baseMetrics(125500000, 3450),
   chartData: baseChartData,
   chartConfig: chartConfigBase,
   tableData: investorsTableData,
   tableColumns: baseTableColumns
-};
+});
 
-export const investorsData = {
+export const getInvestorsData = () => ({
   metrics: baseMetrics(89750000, 5820),
   chartData: baseChartData.map(d => ({ ...d, amount: d.amount * 0.8 })).reverse(),
   chartConfig: chartConfigBase,
   tableData: investorsTableData.map(d => ({ ...d, amount: d.amount * 0.75, tds: d.amount * 0.75 * 0.1})).sort(() => Math.random() - 0.5),
   tableColumns: baseTableColumns,
-};
+});
 
-export const regulatorsData = {
+export const getRegulatorsData = () => ({
   metrics: [
-    { id: 'totalIssuers', title: 'Monitored Issuers', value: '1,240', change: '+5%', icon: Landmark },
-    { id: 'complianceRate', title: 'Compliance Rate', value: '98.7%', change: '+0.2%', icon: ArrowUp },
-    { id: 'openCases', title: 'Open Investigations', value: '15', change: '-2', icon: FileText },
-    { id: 'totalFines', title: 'Total Fines Collected', value: formatCurrency(1250000), change: '+12%', icon: DollarSign },
+    { id: 'totalIssuers', title: 'Monitored Issuers', value: '1,240', change: '+5%', icon: 'Landmark' },
+    { id: 'complianceRate', title: 'Compliance Rate', value: '98.7%', change: '+0.2%', icon: 'ArrowUp' },
+    { id: 'openCases', title: 'Open Investigations', value: '15', change: '-2', icon: 'FileText' },
+    { id: 'totalFines', title: 'Total Fines Collected', value: formatCurrency(1250000), change: '+12%', icon: 'DollarSign' },
   ],
   chartData: baseChartData.map(d => ({ ...d, name: d.name, amount: Math.random() * 50 + 850 })),
   chartConfig: {
@@ -100,16 +85,16 @@ export const regulatorsData = {
     { header: 'Name', accessor: 'name' },
     { header: 'Region', accessor: 'region' },
     { header: 'Active Cases', accessor: 'active_cases' },
-    { header: 'Status', accessor: 'status', render: (item: any) => <Badge variant={item.status === 'Active' ? 'default' : 'destructive'}>{item.status}</Badge>},
+    { header: 'Status', accessor: 'status' },
   ],
-};
+});
 
-export const cmsfData = {
+export const getCmsfData = () => ({
   metrics: [
-    { id: 'fundValue', title: 'Total Fund Value', value: formatCurrency(1.2 * 1e9), change: '+3.5%', icon: DollarSign },
-    { id: 'ytdGrowth', title: 'YTD Growth', value: '7.8%', change: '', icon: ArrowUp },
-    { id: 'unclaimedDividends', title: 'Unclaimed Dividends', value: formatCurrency(45.2 * 1e6), change: '-1.2%', icon: ArrowDown },
-    { id: 'participatingIssuers', title: 'Participating Issuers', value: '850', change: '+25', icon: Landmark },
+    { id: 'fundValue', title: 'Total Fund Value', value: formatCurrency(1.2 * 1e9), change: '+3.5%', icon: 'DollarSign' },
+    { id: 'ytdGrowth', title: 'YTD Growth', value: '7.8%', change: '', icon: 'ArrowUp' },
+    { id: 'unclaimedDividends', title: 'Unclaimed Dividends', value: formatCurrency(45.2 * 1e6), change: '-1.2%', icon: 'ArrowDown' },
+    { id: 'participatingIssuers', title: 'Participating Issuers', value: '850', change: '+25', icon: 'Landmark' },
   ],
   chartData: baseChartData.map(d => ({ ...d, amount: d.amount * 50 })),
   chartConfig: chartConfigBase,
@@ -122,8 +107,8 @@ export const cmsfData = {
   tableColumns: [
     { header: 'Transaction ID', accessor: 'id' },
     { header: 'Investment Type', accessor: 'type' },
-    { header: 'Amount', accessor: 'amount', render: (item: any) => formatCurrency(item.amount) },
+    { header: 'Amount', accessor: 'amount' },
     { header: 'Yield', accessor: 'yield' },
-    { header: 'Risk Profile', accessor: 'risk', render: (item: any) => <Badge variant={item.risk === 'Low' ? 'default' : item.risk === 'Medium' ? 'secondary' : 'destructive'}>{item.risk}</Badge>},
+    { header: 'Risk Profile', accessor: 'risk' },
   ]
-};
+});

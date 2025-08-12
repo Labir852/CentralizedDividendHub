@@ -55,9 +55,9 @@ export const getIssuersData = () => ({
 
 export const getInvestorsData = () => ({
   metrics: baseMetrics(89750000, 5820),
-  chartData: baseChartData.map(d => ({ ...d, amount: d.amount * 0.8 })).reverse(),
+  chartData: [...baseChartData].reverse().map(d => ({ ...d, amount: d.amount * 0.8 })),
   chartConfig: chartConfigBase,
-  tableData: investorsTableData.map(d => ({ ...d, amount: d.amount * 0.75, tds: d.amount * 0.75 * 0.1})).sort(() => Math.random() - 0.5),
+  tableData: [...investorsTableData].map(d => ({ ...d, amount: d.amount * 0.75, tds: d.amount * 0.75 * 0.1})).sort((a,b) => a.id > b.id ? 1 : -1),
   tableColumns: baseTableColumns,
 });
 
@@ -68,7 +68,7 @@ export const getRegulatorsData = () => ({
     { id: 'openCases', title: 'Open Investigations', value: '15', change: '-2', icon: 'FileText' },
     { id: 'totalFines', title: 'Total Fines Collected', value: formatCurrency(1250000), change: '+12%', icon: 'DollarSign' },
   ],
-  chartData: baseChartData.map(d => ({ ...d, name: d.name, amount: Math.random() * 50 + 850 })),
+  chartData: baseChartData.map(d => ({ ...d, name: d.name, amount: d.amount / 5000 })),
   chartConfig: {
     amount: {
       label: 'Compliance Checks',
